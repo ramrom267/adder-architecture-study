@@ -4,8 +4,9 @@ Every design is built only from 2-input AND, OR, XOR gates and NOT gates.
 Constants are folded at generation time and identical gates are shared
 (structural hashing), applied identically to all designs.
 
-Usage: python3 gen.py <design> <n> <out.v>
-design in {rca, cla, csa}
+Usage:
+  python3 gen.py              -> writes all 15 adders into the folder v/
+  python3 gen.py rca 8 x.v    -> writes one adder (design = rca, cla or csa)
 """
 import math
 import sys
@@ -204,7 +205,13 @@ def emit(design, n):
 
 
 if __name__ == "__main__":
-    d, n, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-    text, count = emit(d, n)
-    open(out, "w").write(text)
-    print(count)
+    if len(sys.argv) == 4:
+        d, n, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+        open(out, "w").write(emit(d, n)[0])
+    else:
+        import os
+        os.makedirs("v", exist_ok=True)
+        for d in ["rca", "cla", "csa"]:
+            for n in [4, 8, 16, 32, 64]:
+                open(f"v/{d}{n}.v", "w").write(emit(d, n)[0])
+        print("Wrote 15 adders to the folder v/")
