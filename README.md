@@ -1,51 +1,39 @@
-# Does the Optimizer Erase Adder Architecture? A 4–64-Bit Gate-Level Study
+# Comparing Three Binary Adders (4 to 64 bits)
 
-Supporting code and data for the Student Research Challenge paper by **Omar Rami Rida** (student ID 77230),
-Architecture of Computers (CII3SE003CI), Vistula University, Winter Semester 2026/2027.
+Code and data for my research paper in Architecture of Computers (Vistula University, 2026).
+Author: Omar Rami Rida (student ID 77230)
 
-The study compares ripple-carry (RCA), carry-lookahead (CLA) and carry-select (CSA) adders at 4, 8, 16, 32 and 64 bits,
-measuring gate count and logic depth as designed, after size-oriented optimization, and after speed-oriented optimization.
+I compare three adder designs from the course: ripple-carry (RCA), carry-lookahead (CLA) and
+carry-select (CSA). For each one I count the number of gates (size) and the number of gates on
+the longest path (logic depth, which shows the speed).
 
-## Contents
+## Files
 
-| File / folder | What it is |
-|---|---|
-| `gen.py` | Generates gate-level Verilog (2-input AND/OR/XOR + NOT) for `rca`, `cla`, `csa` at any width |
-| `verify.sh` | Formal SAT proof (Yosys miter) that a design equals `a + b + cin` for all inputs |
-| `simcheck.py` | Independent Python simulation: exhaustive up to 8 bits, 5,000 random vectors above |
-| `measure.py` | Measures gates and depth under the three conditions, re-proves every optimized netlist, writes `results.csv` |
-| `plots.py` | Draws the figures in `fig/` |
-| `results.csv` | Raw measurements used in the paper (55 rows) |
-| `v/`, `out/`, `fig/` | Not stored here: they are regenerated exactly by the steps below (generated netlists, measured netlists, figures) |
+- `gen.py` - builds the 15 adders (3 designs x 5 sizes) as Verilog files made of AND, OR, XOR and NOT gates
+- `verify.sh` - proves with Yosys that every adder gives the right answer for all inputs
+- `simcheck.py` - a second check: simulates every adder in Python
+- `measure.py` - counts gates and depth with Yosys and saves them in `results.csv`
+- `plots.py` - draws the chart `depth.png`
+- `results.csv` - my results
 
-## Requirements
+## How to run it
 
-- Python 3 with `numpy` and `matplotlib`
-- Yosys 0.33 with `yosys-abc` (Ubuntu: `sudo apt install yosys`)
+You need Python 3 (with matplotlib) and Yosys (on Ubuntu: `sudo apt install yosys`).
 
-## Reproduce everything
-
-```bash
-mkdir -p v out fig
-# 1. generate the 15 netlists
-for d in rca cla csa; do for n in 4 8 16 32 64; do python3 gen.py $d $n v/$d$n.v; done; done
-# 2. formal correctness proof (also creates the reference modules v/ref*.v)
-for d in rca cla csa; do for n in 4 8 16 32 64; do bash verify.sh $d $n; done; done
-# 3. independent simulation check
+```
+python3 gen.py
+bash verify.sh
 python3 simcheck.py
-# 4. measurements (writes results.csv and out/)
 python3 measure.py
-# 5. figures
 python3 plots.py
 ```
 
-The flow is deterministic: two complete runs produced byte-identical `results.csv` files.
+## Results
 
-## Key results (64-bit adders, gates / depth)
-
-| Design | As designed | Size-optimized | Speed-optimized |
-|---|---|---|---|
-| Ripple-carry | 320 / 129 | 320 / 129 | 320 / 129 |
-| Carry-lookahead | 656 / 22 | 363 / 119 | 529 / 22 |
-| Carry-select | 656 / 38 | 591 / 54 | 707 / 32 |
-| Behavioral `a + b` | — | 351 / 127 | 507 / 25 |
+| Bits | RCA gates | RCA depth | CLA gates | CLA depth | CSA gates | CSA depth |
+|---|---|---|---|---|---|---|
+| 4 | 20 | 9 | 36 | 6 | 32 | 8 |
+| 8 | 40 | 17 | 75 | 11 | 70 | 13 |
+| 16 | 80 | 33 | 160 | 14 | 152 | 18 |
+| 32 | 160 | 65 | 323 | 19 | 316 | 28 |
+| 64 | 320 | 129 | 656 | 22 | 656 | 38 |
